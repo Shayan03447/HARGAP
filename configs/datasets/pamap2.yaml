@@ -1,6 +1,11 @@
 name: "pamap2"
 total_subjects: 9
-retained_subjects: 8
+# Screening rule: a subject is retained only if it has all 12 protocol activities
+# with >= min_windows_per_activity windows each. This keeps 4 of 9 subjects
+# (101, 102, 105, 108); 103, 104, 106, 107 and 109 lack one or more activities.
+# (An earlier version of this file stated 8, which never matched the code.)
+retained_subjects: 4
+retained_subject_ids: [101, 102, 105, 108]
 n_classes: 12
 classes:
   1: "lying"

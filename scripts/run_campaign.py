@@ -39,6 +39,14 @@ STAGES = {
 }
 
 
+def keep_awake() -> None:
+    """Asks Windows not to sleep while this process runs (reverts automatically on exit)."""
+    if sys.platform == "win32":
+        import ctypes
+        ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
+
+
 def log(msg: str, path: Path) -> None:
     line = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {msg}"
     print(line, flush=True)
@@ -69,6 +77,7 @@ def main() -> int:
     args = ap.parse_args()
 
     (ROOT / "RESULTS" / "logs").mkdir(parents=True, exist_ok=True)
+    keep_awake()
     log_path = ROOT / "RESULTS" / "logs" / "campaign.log"
     import torch
     log(f"Campaign start: stages={args.stages} torch={torch.__version__} cuda={torch.cuda.is_available()} "
