@@ -27,7 +27,13 @@ class ResultDB:
             for line in f:
                 line = line.strip()
                 if line:
-                    records.append(json.loads(line))
+                    try:
+                        records.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        # A line cut short by a power loss or kill mid-write; the run
+                        # is not counted as complete and will be re-run on resume.
+                        import warnings
+                        warnings.warn(f"Skipping malformed line in {self.path}: {line[:80]}...")
         return records
 
     def to_dataframe(self) -> pd.DataFrame:
