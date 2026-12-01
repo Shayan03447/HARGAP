@@ -6,7 +6,7 @@ that complete analysis cells appear early:
 
   a) UCI-HAR + MHEALTH baseline: CNN, CNN-LSTM, attention x {P1, P2} x seeds 1-3
   b) UCI-HAR + MHEALTH CNN mitigations M1, M2, M3 x {P1, P2} x seeds 1-3
-  c) PAMAP2 (after the NaN fix): CNN baseline and M1-M3
+  c) PAMAP2 (after the NaN fix): baseline for 4 architectures, CNN M1-M3
   d) UCI-HAR + MHEALTH baseline: LSTM (slowest architecture, run last so the
      other cells and RQ3 complete first)
 
@@ -34,10 +34,10 @@ STAGES = {
           for a in ARCH_ORDER if a != "lstm" for d in ("mhealth", "ucihar")],
     "b": [{"datasets": [d], "architectures": ["cnn"], "mitigations": [m]}
           for m in ("m1", "m2", "m3") for d in ("mhealth", "ucihar")],
-    # PAMAP2 is CNN only (baseline + M1-M3): the supervisor asked for the PAMAP2
-    # failure to be found, fixed and rerun, not for a full four-architecture matrix.
-    "c": [{"datasets": ["pamap2"], "architectures": ["cnn"], "mitigations": [m]}
-          for m in ("baseline", "m1", "m2", "m3")],
+    # PAMAP2 (4 retained subjects): baseline for all four architectures, and
+    # M1-M3 on the CNN as for the other datasets.
+    "c": ([{"datasets": ["pamap2"], "architectures": [a], "mitigations": ["baseline"]} for a in ARCH_ORDER]
+          + [{"datasets": ["pamap2"], "architectures": ["cnn"], "mitigations": [m]} for m in ("m1", "m2", "m3")]),
     "d": [{"datasets": [d], "architectures": ["lstm"], "mitigations": ["baseline"]}
           for d in ("mhealth", "ucihar")],
 }
