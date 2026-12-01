@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from hargap.data.transform import (
     heal_pamap2_gaps,
+    interpolate_nan_within_activity,
     resample_50hz,
     segment_stream,
     window_segment,
@@ -112,9 +113,22 @@ def load_pamap2(
         if len(df_sub) == 0:
             continue
 
-        timestamps = df_sub[0].values
+        timestamps = df_sub[0].values.astype(np.float64)
         labels = df_sub[1].values
         inertial_data = df_sub[channel_indices].values.astype(np.float32)
+
+        # Repair NaN dropouts (wireless packet loss is stored as NaN on regular
+        # timestamps). Interpolate short interior NaN runs inside one activity run
+        # only, then drop rows that are still non-finite. Dropped rows become
+        # timestamp gaps that heal_pamap2_gaps treats by its own <=128 rule.
+        inertial_data, keep_mask, nan_stats = interpolate_nan_within_activity(
+            inertial_data, labels, timestamps, max_gap_samples=128, nominal_dt=0.01
+        )
+        timestamps = timestamps[keep_mask]
+        labels = labels[keep_mask]
+        inertial_data = inertial_data[keep_mask]
+        if len(timestamps) == 0:
+            continue
 
         # Heal gaps
         data_segs, label_segs, gap_stats = heal_pamap2_gaps(
@@ -127,8 +141,16 @@ def load_pamap2(
 
         for d_seg, l_seg in zip(data_segs, label_segs):
             # Resample 100Hz -> 50Hz
-            if len(d_seg) >= 2:
+            # decimate() needs > 27 samples for its zero-phase IIR filter. A piece
+            # shorter than 511 samples at 100 Hz decimates to < 256 samples at
+            # 50 Hz and could never pass the 256-sample segment rule anyway.
+            if len(d_seg) >= 511:
                 d_seg_50hz = resample_50hz(d_seg, current_rate=100)
+                if not np.isfinite(d_seg_50hz).all():
+                    raise ValueError(
+                        f"PAMAP2 subject {sub_id}: non-finite values after resampling; "
+                        "NaN repair did not remove all missing samples."
+                    )
                 l_seg_50hz = l_seg[::2][:len(d_seg_50hz)]
                 # Continuous segment extraction
                 continuous = segment_stream(d_seg_50hz, l_seg_50hz, min_length_samples=256)
@@ -153,6 +175,7 @@ def load_pamap2(
                 "retained": retained,
                 "activity_distribution": act_counts.to_dict(),
                 "gap_stats": gap_stats,
+                "nan_stats": nan_stats,
             }
             if retained:
                 all_windows.append(sub_w_stacked)

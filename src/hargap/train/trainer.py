@@ -10,6 +10,18 @@ from sklearn.metrics import f1_score, balanced_accuracy_score, confusion_matrix,
 
 from hargap.train.early_stopping import EarlyStopper
 from hargap.train.budget import BudgetTracker
+from hargap.eval.metrics import assess_degeneracy
+
+
+class NonFiniteError(FloatingPointError):
+    """Raised when NaN/Inf reaches the model inputs, logits or loss."""
+
+
+def assert_finite(name: str, arr: np.ndarray) -> None:
+    arr = np.asarray(arr)
+    if arr.size and not np.isfinite(arr).all():
+        n_bad = int((~np.isfinite(arr)).sum())
+        raise NonFiniteError(f"{name} contains {n_bad} non-finite values (NaN/Inf); refusing to train.")
 
 
 def set_seed(python_seed: int = 1, numpy_seed: int = 11, torch_seed: int = 111):
@@ -39,7 +51,8 @@ def compute_class_weights(train_labels: np.ndarray, n_classes: int) -> torch.Ten
 def evaluate_loader(
     model: nn.Module,
     loader: DataLoader,
-    device: torch.device
+    device: torch.device,
+    n_classes: Optional[int] = None,
 ) -> Tuple[np.ndarray, np.ndarray, float, float, float, np.ndarray]:
     """
     Evaluates model on a DataLoader.
@@ -59,6 +72,8 @@ def evaluate_loader(
         for batch_x, batch_y in loader:
             batch_x = batch_x.to(device)
             logits = model(batch_x)
+            if not torch.isfinite(logits).all():
+                raise NonFiniteError("Model produced non-finite logits during evaluation.")
             preds = torch.argmax(logits, dim=1).cpu().numpy()
             all_preds.extend(preds)
             all_targets.extend(batch_y.numpy())
@@ -69,7 +84,8 @@ def evaluate_loader(
     macro_f1 = float(f1_score(y_true, y_pred, average="macro", zero_division=0))
     bal_acc = float(balanced_accuracy_score(y_true, y_pred))
     acc = float(accuracy_score(y_true, y_pred))
-    cm = confusion_matrix(y_true, y_pred)
+    labels = list(range(n_classes)) if n_classes else None
+    cm = confusion_matrix(y_true, y_pred, labels=labels)
 
     return y_pred, y_true, macro_f1, bal_acc, acc, cm
 
@@ -102,6 +118,11 @@ def train_fold(
 
     if device is None:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    # Refuse to train on non-finite data: NaN inputs silently poison BatchNorm
+    # statistics and produce constant argmax predictions (degenerate runs).
+    for _name, _arr in (("train_x", train_x), ("val_x", val_x), ("test_x", test_x)):
+        assert_finite(_name, _arr)
 
     model = model.to(device)
 
@@ -159,6 +180,9 @@ def train_fold(
                 logits = model(b_x)
                 loss = criterion(logits, b_y)
 
+            if not torch.isfinite(loss):
+                raise NonFiniteError(f"Non-finite training loss at epoch {epoch}.")
+
             scaler.scale(loss).backward()
             scaler.step(optimizer)
             scaler.update()
@@ -168,7 +192,7 @@ def train_fold(
         avg_train_loss = total_loss / len(train_ds)
 
         # Validation evaluation
-        _, _, val_macro_f1, val_bal_acc, val_acc, _ = evaluate_loader(model, val_loader, device)
+        _, _, val_macro_f1, val_bal_acc, val_acc, _ = evaluate_loader(model, val_loader, device, n_classes)
         history.append({
             "epoch": epoch,
             "train_loss": avg_train_loss,
@@ -184,8 +208,9 @@ def train_fold(
 
     # Final test evaluation with best weights
     test_preds, test_targets, test_f1, test_bal_acc, test_acc, test_cm = evaluate_loader(
-        model, test_loader, device
+        model, test_loader, device, n_classes
     )
+    degeneracy = assess_degeneracy(test_targets, test_preds, n_classes)
 
     budget_info = budget_tracker.end_fold() if budget_tracker else {}
 
@@ -194,6 +219,9 @@ def train_fold(
         "test_balanced_accuracy": float(test_bal_acc),
         "test_accuracy": float(test_acc),
         "test_confusion_matrix": test_cm.tolist(),
+        "n_predicted_classes": int(degeneracy["n_predicted_classes"]),
+        "degenerate": bool(degeneracy["degenerate"]),
+        "degeneracy": degeneracy,
         "best_val_macro_f1": float(stopper.best_score),
         "best_epoch": int(stopper.best_epoch),
         "total_epochs": len(history),

@@ -27,6 +27,91 @@ def resample_50hz(signal: np.ndarray, current_rate: int = 100) -> np.ndarray:
     raise ValueError(f"Unsupported decimation rate from {current_rate} Hz to 50 Hz")
 
 
+def _activity_runs(labels: np.ndarray, timestamps: np.ndarray, nominal_dt: float) -> List[Tuple[int, int]]:
+    """Returns [start, end) row ranges of constant label with no timestamp break."""
+    n = len(labels)
+    if n == 0:
+        return []
+    breaks = np.zeros(n, dtype=bool)
+    breaks[0] = True
+    if n > 1:
+        label_change = labels[1:] != labels[:-1]
+        time_jump = np.diff(timestamps) > 1.5 * nominal_dt
+        breaks[1:] = label_change | time_jump
+    starts = np.flatnonzero(breaks)
+    ends = np.append(starts[1:], n)
+    return list(zip(starts.tolist(), ends.tolist()))
+
+
+def interpolate_nan_within_activity(
+    data: np.ndarray,
+    labels: np.ndarray,
+    timestamps: np.ndarray,
+    max_gap_samples: int = 128,
+    nominal_dt: float = 0.01,
+) -> Tuple[np.ndarray, np.ndarray, Dict[str, int]]:
+    """
+    Repairs missing (NaN) sensor values in a (T, C) stream.
+
+    PAMAP2 encodes wireless IMU dropouts as NaN values on otherwise regular
+    timestamps, so they are invisible to timestamp-based gap healing.
+
+    Rules:
+      - Interpolation is linear, per channel, and only inside a single activity
+        run (constant label, no timestamp break). It never crosses a label change.
+      - Only interior NaN runs (finite neighbours on both sides inside the same
+        activity run) of length <= max_gap_samples are filled.
+      - Rows that still contain any NaN afterwards are flagged for removal
+        (returned keep-mask is False for them).
+
+    Returns:
+        repaired: (T, C) float32 copy with eligible NaNs filled
+        keep_mask: (T,) bool, True where the row is fully finite after repair
+        stats: counts of NaN values before, filled, and rows dropped
+    """
+    repaired = np.array(data, dtype=np.float32, copy=True)
+    labels = np.asarray(labels)
+    timestamps = np.asarray(timestamps, dtype=np.float64)
+    stats = {
+        "nan_values_before": int(np.isnan(repaired).sum()),
+        "nan_rows_before": int(np.isnan(repaired).any(axis=1).sum()) if repaired.size else 0,
+        "nan_values_filled": 0,
+        "nan_runs_filled": 0,
+        "nan_runs_not_filled": 0,
+        "rows_dropped": 0,
+    }
+
+    if stats["nan_values_before"] > 0:
+        for start, end in _activity_runs(labels, timestamps, nominal_dt):
+            block = repaired[start:end]  # view
+            if not np.isnan(block).any():
+                continue
+            idx = np.arange(end - start)
+            for ch in range(block.shape[1]):
+                col = block[:, ch]
+                nan_mask = np.isnan(col)
+                if not nan_mask.any():
+                    continue
+                finite_idx = idx[~nan_mask]
+                # Identify contiguous NaN runs in this channel
+                edges = np.diff(np.concatenate(([0], nan_mask.view(np.int8), [0])))
+                run_starts = np.flatnonzero(edges == 1)
+                run_ends = np.flatnonzero(edges == -1)
+                for rs, re in zip(run_starts, run_ends):
+                    length = re - rs
+                    interior = rs > 0 and re < len(col)
+                    if interior and length <= max_gap_samples:
+                        col[rs:re] = np.interp(idx[rs:re], finite_idx, col[finite_idx])
+                        stats["nan_values_filled"] += int(length)
+                        stats["nan_runs_filled"] += 1
+                    else:
+                        stats["nan_runs_not_filled"] += 1
+
+    keep_mask = np.isfinite(repaired).all(axis=1) if repaired.size else np.ones(len(repaired), dtype=bool)
+    stats["rows_dropped"] = int((~keep_mask).sum())
+    return repaired, keep_mask, stats
+
+
 def heal_pamap2_gaps(
     timestamps: np.ndarray,
     data: np.ndarray,

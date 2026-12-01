@@ -11,7 +11,21 @@ class WindowStore:
     """Read-only container for cached window tensors and accompanying metadata."""
 
     def __init__(self, windows: np.ndarray, metadata: pd.DataFrame, cache_path: Optional[str] = None):
-        self.windows = windows.astype(np.float32)
+        windows = np.asarray(windows).astype(np.float32)
+        finite = np.isfinite(windows)
+        if not finite.all():
+            bad_windows = int((~finite).any(axis=tuple(range(1, windows.ndim))).sum()) if windows.ndim > 1 else int((~finite).sum())
+            raise ValueError(
+                f"WindowStore rejects non-finite data: {int((~finite).sum())} NaN/Inf values "
+                f"in {bad_windows} of {len(windows)} windows"
+                + (f" (cache: {cache_path})" if cache_path else "")
+                + ". Rebuild the cache with the NaN-repairing loader."
+            )
+        if len(metadata) != len(windows):
+            raise ValueError(
+                f"WindowStore: metadata has {len(metadata)} rows but there are {len(windows)} windows"
+            )
+        self.windows = windows
         self.metadata = metadata
         self.cache_path = cache_path
         self._sha256 = None
