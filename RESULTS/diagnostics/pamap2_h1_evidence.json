@@ -1,0 +1,220 @@
+{
+  "description": "Hypothesis 1 (PAMAP2 degenerate runs) checked with the ORIGINAL code at commit 40f2922",
+  "old_loader_cache": {
+    "loader_seconds": 33.7,
+    "n_windows": 8103,
+    "shape": [
+      8103,
+      18,
+      128
+    ],
+    "nan_values": 17616384,
+    "windows_with_nan": 8103,
+    "fraction_windows_with_nan": 1.0,
+    "retained_subjects": [
+      101,
+      102,
+      105,
+      108
+    ],
+    "per_subject_nan_window_fraction": {
+      "101": 1.0,
+      "102": 1.0,
+      "105": 1.0,
+      "108": 1.0
+    },
+    "n_classes": 12
+  },
+  "old_pipeline_one_epoch_per_fold": {
+    "class_share_overall": {
+      "0": 0.09428606688880661,
+      "1": 0.0914476119955572,
+      "2": 0.09033691225472047,
+      "3": 0.11341478464766136,
+      "4": 0.0684931506849315,
+      "5": 0.09465630013575219,
+      "6": 0.10070344316919659,
+      "7": 0.05565839812415155,
+      "8": 0.04887078859681599,
+      "9": 0.08823892385536221,
+      "10": 0.11353819572997655,
+      "11": 0.04035542391706775
+    },
+    "folds": [
+      {
+        "test_subject": 101,
+        "macro_f1": 0.016410017109970445,
+        "predicted_classes": {
+          "0": 1932
+        },
+        "true_class0_share_p": 0.10921325051759834,
+        "formula_(2p/(1+p))/12": 0.016410017109970445,
+        "global_norm_mean_nan": true,
+        "train_loss_epoch1": NaN
+      },
+      {
+        "test_subject": 102,
+        "macro_f1": 0.013669821240799159,
+        "predicted_classes": {
+          "0": 2037
+        },
+        "true_class0_share_p": 0.08934707903780069,
+        "formula_(2p/(1+p))/12": 0.013669821240799159,
+        "global_norm_mean_nan": true,
+        "train_loss_epoch1": NaN
+      },
+      {
+        "test_subject": 105,
+        "macro_f1": 0.013385712207187546,
+        "predicted_classes": {
+          "0": 2107
+        },
+        "true_class0_share_p": 0.08732795443758899,
+        "formula_(2p/(1+p))/12": 0.013385712207187548,
+        "global_norm_mean_nan": true,
+        "train_loss_epoch1": NaN
+      },
+      {
+        "test_subject": 108,
+        "macro_f1": 0.014077085215296598,
+        "predicted_classes": {
+          "0": 2027
+        },
+        "true_class0_share_p": 0.09225456339417859,
+        "formula_(2p/(1+p))/12": 0.014077085215296598,
+        "global_norm_mean_nan": true,
+        "train_loss_epoch1": NaN
+      }
+    ]
+  },
+  "new_cache": {
+    "cache_sha256": "eeffce7d4a9b9f360292a95b970e807b8fecfaf5d7098079c79f71d3fb45beaa",
+    "n_windows": 8102,
+    "subjects": [
+      101,
+      102,
+      105,
+      108
+    ],
+    "nan_values": 0,
+    "per_subject": {
+      "101": {
+        "retained": "True",
+        "nan_stats": {
+          "nan_values_before": 16692,
+          "nan_rows_before": 2749,
+          "nan_values_filled": 16692,
+          "nan_runs_filled": 12048,
+          "nan_runs_not_filled": 0,
+          "rows_dropped": 0
+        },
+        "n_activities": 12,
+        "min_windows_per_activity": 99
+      },
+      "102": {
+        "retained": "True",
+        "nan_stats": {
+          "nan_values_before": 25620,
+          "nan_rows_before": 4221,
+          "nan_values_filled": 25620,
+          "nan_runs_filled": 18054,
+          "nan_runs_not_filled": 0,
+          "rows_dropped": 0
+        },
+        "n_activities": 12,
+        "min_windows_per_activity": 71
+      },
+      "103": {
+        "retained": false,
+        "nan_stats": {
+          "nan_values_before": 6138,
+          "nan_rows_before": 997,
+          "nan_values_filled": 6126,
+          "nan_runs_filled": 4278,
+          "nan_runs_not_filled": 12,
+          "rows_dropped": 2
+        },
+        "n_activities": 8,
+        "min_windows_per_activity": 78
+      },
+      "104": {
+        "retained": false,
+        "nan_stats": {
+          "nan_values_before": 18618,
+          "nan_rows_before": 3036,
+          "nan_values_filled": 18618,
+          "nan_runs_filled": 11916,
+          "nan_runs_not_filled": 0,
+          "rows_dropped": 0
+        },
+        "n_activities": 10,
+        "min_windows_per_activity": 109
+      },
+      "105": {
+        "retained": "True",
+        "nan_stats": {
+          "nan_values_before": 19656,
+          "nan_rows_before": 3131,
+          "nan_values_filled": 19656,
+          "nan_runs_filled": 13140,
+          "nan_runs_not_filled": 0,
+          "rows_dropped": 0
+        },
+        "n_activities": 12,
+        "min_windows_per_activity": 59
+      },
+      "106": {
+        "retained": false,
+        "nan_stats": {
+          "nan_values_before": 12486,
+          "nan_rows_before": 2016,
+          "nan_values_filled": 12420,
+          "nan_runs_filled": 7632,
+          "nan_runs_not_filled": 12,
+          "rows_dropped": 11
+        },
+        "n_activities": 11,
+        "min_windows_per_activity": 85
+      },
+      "107": {
+        "retained": false,
+        "nan_stats": {
+          "nan_values_before": 14826,
+          "nan_rows_before": 2399,
+          "nan_values_filled": 14826,
+          "nan_runs_filled": 10098,
+          "nan_runs_not_filled": 0,
+          "rows_dropped": 0
+        },
+        "n_activities": 11,
+        "min_windows_per_activity": 27
+      },
+      "108": {
+        "retained": "True",
+        "nan_stats": {
+          "nan_values_before": 18240,
+          "nan_rows_before": 2887,
+          "nan_values_filled": 18144,
+          "nan_runs_filled": 14004,
+          "nan_runs_not_filled": 6,
+          "rows_dropped": 16
+        },
+        "n_activities": 12,
+        "min_windows_per_activity": 67
+      },
+      "109": {
+        "retained": false,
+        "nan_stats": {
+          "nan_values_before": 30,
+          "nan_rows_before": 5,
+          "nan_values_filled": 30,
+          "nan_runs_filled": 18,
+          "nan_runs_not_filled": 0,
+          "rows_dropped": 0
+        },
+        "n_activities": 1,
+        "min_windows_per_activity": 48
+      }
+    }
+  }
+}
