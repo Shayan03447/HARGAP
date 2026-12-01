@@ -1,0 +1,502 @@
+{
+  "dataset": "ucihar",
+  "cache": "D:\\HARGAP\\HARGAP\\data\\cache\\ucihar_windows.npz",
+  "cache_sha256": "7f4ae2dd5a32237d6354f8f6abdeace182a028d704322cf2d899412900820119",
+  "n_windows": 10299,
+  "exact_duplicates": {
+    "distinct_windows": 10299,
+    "hashes_occurring_more_than_once": 0,
+    "duplicate_hashes_spanning_subjects": 0
+  },
+  "p2_folds": [
+    {
+      "fold_id": 1,
+      "seed": 1,
+      "test_subjects": [
+        1
+      ],
+      "n_train": 8365,
+      "n_val": 1587,
+      "n_test": 347,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 2,
+      "seed": 1,
+      "test_subjects": [
+        2
+      ],
+      "n_train": 8365,
+      "n_val": 1632,
+      "n_test": 302,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 3,
+      "seed": 1,
+      "test_subjects": [
+        3
+      ],
+      "n_train": 8365,
+      "n_val": 1593,
+      "n_test": 341,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 4,
+      "seed": 1,
+      "test_subjects": [
+        4
+      ],
+      "n_train": 8365,
+      "n_val": 1617,
+      "n_test": 317,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 5,
+      "seed": 1,
+      "test_subjects": [
+        5
+      ],
+      "n_train": 8365,
+      "n_val": 1632,
+      "n_test": 302,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 6,
+      "seed": 1,
+      "test_subjects": [
+        6
+      ],
+      "n_train": 8365,
+      "n_val": 1609,
+      "n_test": 325,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 7,
+      "seed": 1,
+      "test_subjects": [
+        7
+      ],
+      "n_train": 8382,
+      "n_val": 1609,
+      "n_test": 308,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 8,
+      "seed": 1,
+      "test_subjects": [
+        8
+      ],
+      "n_train": 8409,
+      "n_val": 1609,
+      "n_test": 281,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 9,
+      "seed": 1,
+      "test_subjects": [
+        9
+      ],
+      "n_train": 8402,
+      "n_val": 1609,
+      "n_test": 288,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 10,
+      "seed": 1,
+      "test_subjects": [
+        10
+      ],
+      "n_train": 8396,
+      "n_val": 1609,
+      "n_test": 294,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 11,
+      "seed": 1,
+      "test_subjects": [
+        11
+      ],
+      "n_train": 8374,
+      "n_val": 1609,
+      "n_test": 316,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 12,
+      "seed": 1,
+      "test_subjects": [
+        12
+      ],
+      "n_train": 8370,
+      "n_val": 1609,
+      "n_test": 320,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 13,
+      "seed": 1,
+      "test_subjects": [
+        13
+      ],
+      "n_train": 8363,
+      "n_val": 1609,
+      "n_test": 327,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 14,
+      "seed": 1,
+      "test_subjects": [
+        14
+      ],
+      "n_train": 8367,
+      "n_val": 1609,
+      "n_test": 323,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 15,
+      "seed": 1,
+      "test_subjects": [
+        15
+      ],
+      "n_train": 8362,
+      "n_val": 1609,
+      "n_test": 328,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 16,
+      "seed": 1,
+      "test_subjects": [
+        16
+      ],
+      "n_train": 8324,
+      "n_val": 1609,
+      "n_test": 366,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 17,
+      "seed": 1,
+      "test_subjects": [
+        17
+      ],
+      "n_train": 8322,
+      "n_val": 1609,
+      "n_test": 368,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 18,
+      "seed": 1,
+      "test_subjects": [
+        18
+      ],
+      "n_train": 8326,
+      "n_val": 1609,
+      "n_test": 364,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 19,
+      "seed": 1,
+      "test_subjects": [
+        19
+      ],
+      "n_train": 8330,
+      "n_val": 1609,
+      "n_test": 360,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 20,
+      "seed": 1,
+      "test_subjects": [
+        20
+      ],
+      "n_train": 8336,
+      "n_val": 1609,
+      "n_test": 354,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 21,
+      "seed": 1,
+      "test_subjects": [
+        21
+      ],
+      "n_train": 8282,
+      "n_val": 1609,
+      "n_test": 408,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 22,
+      "seed": 1,
+      "test_subjects": [
+        22
+      ],
+      "n_train": 8369,
+      "n_val": 1609,
+      "n_test": 321,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 23,
+      "seed": 1,
+      "test_subjects": [
+        23
+      ],
+      "n_train": 8318,
+      "n_val": 1609,
+      "n_test": 372,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 24,
+      "seed": 1,
+      "test_subjects": [
+        24
+      ],
+      "n_train": 8309,
+      "n_val": 1609,
+      "n_test": 381,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 25,
+      "seed": 1,
+      "test_subjects": [
+        25
+      ],
+      "n_train": 8281,
+      "n_val": 1609,
+      "n_test": 409,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 26,
+      "seed": 1,
+      "test_subjects": [
+        26
+      ],
+      "n_train": 8298,
+      "n_val": 1609,
+      "n_test": 392,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 27,
+      "seed": 1,
+      "test_subjects": [
+        27
+      ],
+      "n_train": 8314,
+      "n_val": 1609,
+      "n_test": 376,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 28,
+      "seed": 1,
+      "test_subjects": [
+        28
+      ],
+      "n_train": 8308,
+      "n_val": 1609,
+      "n_test": 382,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 29,
+      "seed": 1,
+      "test_subjects": [
+        29
+      ],
+      "n_train": 8346,
+      "n_val": 1609,
+      "n_test": 344,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    },
+    {
+      "fold_id": 30,
+      "seed": 1,
+      "test_subjects": [
+        30
+      ],
+      "n_train": 8307,
+      "n_val": 1609,
+      "n_test": 383,
+      "index_overlap_fit_test": 0,
+      "subject_overlap_fit_test": [],
+      "manifest_subjects_match_metadata": true,
+      "segment_pair_overlap_fit_test": 0,
+      "test_windows_with_exact_duplicate_in_fit": 0
+    }
+  ],
+  "p2_summary": {
+    "n_folds": 30,
+    "all_index_disjoint": true,
+    "all_subject_disjoint": true,
+    "all_segment_disjoint": true,
+    "total_test_windows_with_exact_duplicate_in_fit": 0,
+    "manifest_subjects_match_metadata": true
+  },
+  "cache_metadata_alignment": {
+    "rows_checked": 10299,
+    "n_cache_windows": 10299,
+    "mismatching_rows": {
+      "signal": 0,
+      "subject": 0,
+      "activity": 0
+    },
+    "aligned": true
+  },
+  "nearest_neighbour": {
+    "fold_id": 1,
+    "test_subjects": [
+      1
+    ],
+    "distance_space": "flattened windows, global z-score fitted on train",
+    "test_to_nearest_train": {
+      "min": 0.9067339301109314,
+      "p05": 1.1790035963058472,
+      "median": 28.71706199645996,
+      "p95": 42.23318862915039
+    },
+    "test_to_nearest_same_subject_non_overlapping": {
+      "min": 0.7711060047149658,
+      "p05": 0.8531020879745483,
+      "median": 23.879533767700195,
+      "p95": 46.05777359008789
+    },
+    "fraction_test_closer_to_train_than_to_own_subject": 0.4092219020172911,
+    "exact_zero_distance_to_train": 0
+  }
+}

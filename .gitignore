@@ -39,3 +39,6 @@ Thumbs.db
 # Local environment and nested artifact copies
 myvenv/
 /MANIFESTS/*/
+
+# Diagnostic checkpoints and git worktrees
+/RESULTS/diagnostics/ckpt/
