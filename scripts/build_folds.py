@@ -1,4 +1,4 @@
-﻿"""Build P1/P2 (and UCI official reference) fold manifests from a cached dataset."""
+"""Build P1/P2 (and UCI official reference) fold manifests from a cached dataset."""
 
 from __future__ import annotations
 
@@ -24,7 +24,9 @@ def main() -> int:
     ap.add_argument("--cache", required=True, help="Cache base path (e.g. data/cache/ucihar_windows.npz)")
     ap.add_argument("--out-dir", default="MANIFESTS", help="Output directory for manifests")
     ap.add_argument("--p1-seeds", nargs="*", type=int, default=[1, 2, 3])
-    ap.add_argument("--p2-seed", type=int, default=1)
+    ap.add_argument("--p2-seeds", nargs="*", type=int, default=[1, 2, 3],
+                    help="Replicate seeds for P2. LOSO fold membership is deterministic and identical "
+                         "for every seed; the seed selects the training seeds of the replicate.")
     ap.add_argument("--skip-p1", action="store_true")
     ap.add_argument("--skip-p2", action="store_true")
     ap.add_argument("--skip-official", action="store_true")
@@ -39,11 +41,12 @@ def main() -> int:
     summary = {"dataset": args.dataset, "cache": str(args.cache), "cache_sha256": store.sha256, "manifests": []}
 
     if not args.skip_p2:
-        for m in build_p2_folds(meta, dataset_name=args.dataset, cache_sha256=store.sha256, seed=args.p2_seed):
-            base = out_dir / f"{args.dataset}_p2_fold{m.fold_id:02d}_seed{m.seed}"
-            digest = m.save(base)
-            written.append(str(base.with_suffix('.json')))
-            summary["manifests"].append({"file": base.name + ".json", "sha256": digest, "protocol": "p2", "fold_id": m.fold_id})
+        for p2_seed in args.p2_seeds:
+            for m in build_p2_folds(meta, dataset_name=args.dataset, cache_sha256=store.sha256, seed=p2_seed):
+                base = out_dir / f"{args.dataset}_p2_fold{m.fold_id:02d}_seed{m.seed}"
+                digest = m.save(base)
+                written.append(str(base.with_suffix('.json')))
+                summary["manifests"].append({"file": base.name + ".json", "sha256": digest, "protocol": "p2", "fold_id": m.fold_id, "seed": m.seed})
 
     if not args.skip_p1:
         for m in build_p1_folds(meta, dataset_name=args.dataset, cache_sha256=store.sha256, seeds=args.p1_seeds):
