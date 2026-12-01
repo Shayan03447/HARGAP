@@ -20,7 +20,6 @@ Writes RESULTS/diagnostics/leakage_<dataset>.json.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 from pathlib import Path
@@ -34,10 +33,7 @@ if str(SRC) not in sys.path:
 
 from hargap.data.cache import WindowStore  # noqa: E402
 from hargap.protocols.manifest import FoldManifest  # noqa: E402
-
-
-def window_hashes(windows: np.ndarray) -> np.ndarray:
-    return np.array([hashlib.sha1(np.ascontiguousarray(w).tobytes()).hexdigest() for w in windows])
+from hargap.verify.leakage import window_hashes  # noqa: E402
 
 
 def check_manifest(m: FoldManifest, meta, hashes) -> dict:

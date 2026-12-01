@@ -10,7 +10,12 @@ import pytest
 
 def run_verification_suite(
     report_output_path: str | Path = "RESULTS/verify_report.json",
-    test_paths: List[str] = ["tests/test_disjointness.py", "tests/test_window_boundaries.py", "tests/test_fitting_scope.py", "tests/test_augmentation_scope.py", "tests/test_manifests.py", "tests/test_stats_implementations.py"]
+    test_paths: List[str] = [
+        "tests/test_disjointness.py", "tests/test_window_boundaries.py", "tests/test_fitting_scope.py",
+        "tests/test_augmentation_scope.py", "tests/test_manifests.py", "tests/test_stats_implementations.py",
+        "tests/test_leakage.py", "tests/test_nan_handling.py",
+        "tests/test_permutation.py", "tests/test_probe.py",
+    ]
 ) -> Dict[str, Any]:
     """
     Executes fast pytest assertion suite gating experiment batches.
