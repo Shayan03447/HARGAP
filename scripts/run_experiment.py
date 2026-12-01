@@ -351,6 +351,8 @@ def _iter_matrix_runs(args) -> Iterable[RunConfig]:
                     continue
                 fold_id = int(md.get("fold_id", 0))
                 seed = int(md.get("seed", 1))
+                if getattr(args, "seeds", None) and seed not in args.seeds:
+                    continue
                 for arch in architectures:
                     for mit in mitigations:
                         run_id = f"{dataset}__{arch}__{protocol}__{mit}__fold{fold_id:02d}__seed{seed}"
@@ -408,8 +410,7 @@ def run_matrix(args) -> int:
                        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
                 print(json.dumps(err), file=sys.stderr, flush=True)
                 with open(state_path.parent / "failed_runs.jsonl", "a", encoding="utf-8") as ff:
-                    ff.write(json.dumps(err) + "
-")
+                    ff.write(json.dumps(err) + "\n")
                 if not getattr(args, "keep_going", False):
                     break
         if max_runs and (done + failed) >= max_runs:
@@ -442,6 +443,7 @@ def main() -> int:
     ap.add_argument("--architectures", nargs="*")
     ap.add_argument("--protocols", nargs="*")
     ap.add_argument("--mitigations", nargs="*")
+    ap.add_argument("--seeds", nargs="*", type=int, help="Only run manifests with these replicate seeds")
     ap.add_argument("--state-file", help="Resumable matrix run-state JSON path")
     ap.add_argument("--max-runs", type=int, default=0, help="Limit runs executed this invocation (0=all pending)")
     ap.add_argument("--dry-run", action="store_true", help="Enumerate matrix runs without executing")
