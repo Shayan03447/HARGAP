@@ -30,7 +30,7 @@ from hargap.mitigations.normalizer import GlobalNormalizer, SubjectNormalizer
 from hargap.models import build_model
 from hargap.protocols.manifest import FoldManifest
 from hargap.train.budget import BudgetTracker
-from hargap.train.trainer import train_fold
+from hargap.train.trainer import set_seed, train_fold
 from hargap.verify.suite import run_verification_suite
 
 
@@ -191,6 +191,9 @@ def run_single(cfg: RunConfig, args) -> Dict[str, Any]:
             model_params.setdefault("kernel_sizes", [c.get("kernel_size", 5) for c in cls])
     model_params.update(cfg.model.params or {})
 
+    # Seed BEFORE building the model so weight initialisation is reproducible and
+    # independent of how many runs this process executed earlier.
+    set_seed(cfg.seeds.python, cfg.seeds.numpy, cfg.seeds.torch)
     model = build_model(cfg.model.name, n_channels=n_channels, n_classes=n_classes, **model_params)
     model.initialize_weights()
 
