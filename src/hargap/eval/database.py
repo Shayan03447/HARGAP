@@ -54,6 +54,11 @@ class ResultDB:
                 "wall_clock_sec": r.get("budget", {}).get("wall_clock_seconds", 0.0),
                 "manifest_sha256": r.get("manifest_sha256"),
                 "config_sha256": r.get("config_sha256"),
+                "smoke": bool(r.get("smoke", False)),
+                # Records written before the degeneracy fix carry no flag: None
+                "degenerate": r.get("degenerate"),
+                "n_predicted_classes": r.get("n_predicted_classes"),
+                "git_commit": r.get("git_commit"),
             }
             # Flatten per-subject scores if present
             per_sub = r.get("per_subject_macro_f1", {})

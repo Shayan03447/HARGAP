@@ -1,4 +1,9 @@
-﻿"""Analyse RESULTS/runs.jsonl and emit summary statistics and budget report."""
+﻿"""Campaign progress and compute-budget summary from RESULTS/runs.jsonl.
+
+Tables for RQ1-RQ3 are produced by scripts/make_report_tables.py. This script
+reports how much of the campaign has run, how much compute it used, and how
+many runs are degenerate, so progress can be checked while runs are going.
+"""
 
 from __future__ import annotations
 
@@ -7,7 +12,6 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,89 +19,44 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from hargap.eval.database import ResultDB
-from hargap.report.tables import generate_table_rq1_gap, generate_table_rq2_rankings, generate_table_rq3_mitigations
+from hargap.eval.database import ResultDB  # noqa: E402
+from hargap.report.tables import eligible_runs  # noqa: E402
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="RESULTS/runs.jsonl")
-    ap.add_argument("--out", default="RESULTS/analysis_summary.json")
-    ap.add_argument("--budget-hours", type=float, default=40.0, help="Budget cap for reporting")
-    ap.add_argument("--emit-tables", action="store_true", help="Also generate RQ1-RQ3 table CSV/JSON outputs")
-    ap.add_argument("--tables-dir", default="RESULTS/tables")
+    ap.add_argument("--failed", default="RESULTS/logs/failed_runs.jsonl")
+    ap.add_argument("--out", default="RESULTS/campaign_progress.json")
     args = ap.parse_args()
 
-    results_path = Path(args.results)
-    if not results_path.is_absolute():
-        results_path = ROOT / results_path
-    db = ResultDB(results_path)
-    records = db.load_all()
-    df = db.to_dataframe()
-
-    summary: dict = {
-        "results_path": str(results_path),
-        "n_runs": len(records),
-        "datasets": sorted(df["dataset"].dropna().unique().tolist()) if not df.empty and "dataset" in df else [],
-        "architectures": sorted(df["architecture"].dropna().unique().tolist()) if not df.empty and "architecture" in df else [],
-        "protocols": sorted(df["protocol"].dropna().unique().tolist()) if not df.empty and "protocol" in df else [],
-        "mitigations": sorted(df["mitigation"].dropna().unique().tolist()) if not df.empty and "mitigation" in df else [],
-    }
-
-    if not df.empty and "wall_clock_sec" in df:
-        total_sec = float(pd.to_numeric(df["wall_clock_sec"], errors="coerce").fillna(0).sum())
-        summary["budget"] = {
-            "total_wall_clock_seconds": total_sec,
-            "total_wall_clock_hours": total_sec / 3600.0,
-            "budget_hours": args.budget_hours,
-            "within_budget": (total_sec / 3600.0) <= args.budget_hours if args.budget_hours > 0 else None,
-        }
-        if "macro_f1" in df:
-            summary["macro_f1_overall"] = {
-                "mean": float(pd.to_numeric(df["macro_f1"], errors="coerce").mean()),
-                "std": float(pd.to_numeric(df["macro_f1"], errors="coerce").std(ddof=0)),
-                "min": float(pd.to_numeric(df["macro_f1"], errors="coerce").min()),
-                "max": float(pd.to_numeric(df["macro_f1"], errors="coerce").max()),
+    res = ROOT / args.results if not Path(args.results).is_absolute() else Path(args.results)
+    raw = ResultDB(res).to_dataframe()
+    df, counts = eligible_runs(raw) if not raw.empty else (raw, {"total_records": 0})
+    out = {"results_path": str(res), "eligibility": counts}
+    if not df.empty:
+        secs = pd.to_numeric(df["wall_clock_sec"], errors="coerce").fillna(0)
+        out["compute_hours_eligible_runs"] = float(secs.sum() / 3600.0)
+        out["by_dataset"] = {}
+        for d, g in df.groupby("dataset"):
+            out["by_dataset"][d] = {
+                "runs": int(len(g)),
+                "degenerate": int(g["degenerate"].sum()),
+                "hours": float(pd.to_numeric(g["wall_clock_sec"], errors="coerce").sum() / 3600.0),
+                "mean_epochs": float(pd.to_numeric(g["total_epochs"], errors="coerce").mean()),
+                "by_arch_mean_minutes": {a: float(pd.to_numeric(ga["wall_clock_sec"], errors="coerce").mean() / 60.0)
+                                         for a, ga in g.groupby("architecture")},
             }
-
-    out_path = Path(args.out)
-    if not out_path.is_absolute():
-        out_path = ROOT / out_path
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-
-    if args.emit_tables and not df.empty:
-        tables_dir = Path(args.tables_dir)
-        if not tables_dir.is_absolute():
-            tables_dir = ROOT / tables_dir
-        tables_dir.mkdir(parents=True, exist_ok=True)
-        try:
-            rq1 = generate_table_rq1_gap(df)
-            if not rq1.empty:
-                rq1.to_csv(tables_dir / "rq1_gap.csv", index=False)
-                rq1.to_json(tables_dir / "rq1_gap.json", orient="records", indent=2)
-                summary["rq1_rows"] = int(len(rq1))
-        except Exception as e:
-            summary["rq1_error"] = str(e)
-        try:
-            rq2 = generate_table_rq2_rankings(df)
-            with open(tables_dir / "rq2_rankings.json", "w", encoding="utf-8") as f:
-                json.dump(rq2, f, indent=2, default=str)
-            summary["rq2_datasets"] = list(rq2.keys()) if isinstance(rq2, dict) else []
-        except Exception as e:
-            summary["rq2_error"] = str(e)
-        try:
-            rq3 = generate_table_rq3_mitigations(df)
-            if not rq3.empty:
-                rq3.to_csv(tables_dir / "rq3_mitigations.csv", index=False)
-                rq3.to_json(tables_dir / "rq3_mitigations.json", orient="records", indent=2)
-                summary["rq3_rows"] = int(len(rq3))
-        except Exception as e:
-            summary["rq3_error"] = str(e)
-
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(summary, f, indent=2, default=str)
-
-    print(json.dumps(summary, indent=2, default=str))
+    failed = ROOT / args.failed if not Path(args.failed).is_absolute() else Path(args.failed)
+    if failed.exists():
+        recs = [json.loads(l) for l in failed.read_text(encoding="utf-8").splitlines() if l.strip()]
+        done = set(df["run_id"]) if not df.empty else set()
+        out["failed_attempts"] = len(recs)
+        out["failed_not_yet_succeeded"] = sorted({r["run_id"] for r in recs} - done)
+    p = ROOT / args.out if not Path(args.out).is_absolute() else Path(args.out)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(out, indent=2), encoding="utf-8")
+    print(json.dumps(out, indent=2))
     return 0
 
 
