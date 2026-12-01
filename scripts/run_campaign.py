@@ -4,9 +4,11 @@ Runs scripts/run_experiment.py --matrix core in the order required by the
 supervisor's feedback, one (stage, dataset, architecture) block at a time so
 that complete analysis cells appear early:
 
-  a) UCI-HAR + MHEALTH baseline: 4 architectures x {P1, P2} x seeds 1-3
+  a) UCI-HAR + MHEALTH baseline: CNN, CNN-LSTM, attention x {P1, P2} x seeds 1-3
   b) UCI-HAR + MHEALTH CNN mitigations M1, M2, M3 x {P1, P2} x seeds 1-3
   c) PAMAP2 (after the NaN fix): CNN baseline and M1-M3
+  d) UCI-HAR + MHEALTH baseline: LSTM (slowest architecture, run last so the
+     other cells and RQ3 complete first)
 
 Completed run_ids in RESULTS/runs.jsonl are skipped, so the script can be
 stopped and restarted at any time. Failed runs are logged to
@@ -29,13 +31,15 @@ ARCH_ORDER = ["cnn", "cnnlstm", "attn", "lstm"]  # fastest first
 
 STAGES = {
     "a": [{"datasets": [d], "architectures": [a], "mitigations": ["baseline"]}
-          for a in ARCH_ORDER for d in ("mhealth", "ucihar")],
+          for a in ARCH_ORDER if a != "lstm" for d in ("mhealth", "ucihar")],
     "b": [{"datasets": [d], "architectures": ["cnn"], "mitigations": [m]}
           for m in ("m1", "m2", "m3") for d in ("mhealth", "ucihar")],
     # PAMAP2 is CNN only (baseline + M1-M3): the supervisor asked for the PAMAP2
     # failure to be found, fixed and rerun, not for a full four-architecture matrix.
     "c": [{"datasets": ["pamap2"], "architectures": ["cnn"], "mitigations": [m]}
           for m in ("baseline", "m1", "m2", "m3")],
+    "d": [{"datasets": [d], "architectures": ["lstm"], "mitigations": ["baseline"]}
+          for d in ("mhealth", "ucihar")],
 }
 
 
@@ -71,7 +75,7 @@ def run_block(block: dict, args, log_path: Path) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stages", nargs="*", default=["a", "b", "c"], choices=list(STAGES))
+    ap.add_argument("--stages", nargs="*", default=["a", "b", "c", "d"], choices=list(STAGES))
     ap.add_argument("--retry-passes", type=int, default=1)
     ap.add_argument("--cpu", action="store_true")
     args = ap.parse_args()
