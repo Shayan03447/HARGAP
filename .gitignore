@@ -41,4 +41,4 @@ myvenv/
 /MANIFESTS/*/
 
 # Diagnostic checkpoints and git worktrees
-/RESULTS/diagnostics/ckpt/
+/RESULTS/diagnostics/ckpt*/
