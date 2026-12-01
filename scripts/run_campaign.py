@@ -6,7 +6,7 @@ that complete analysis cells appear early:
 
   a) UCI-HAR + MHEALTH baseline: 4 architectures x {P1, P2} x seeds 1-3
   b) UCI-HAR + MHEALTH CNN mitigations M1, M2, M3 x {P1, P2} x seeds 1-3
-  c) PAMAP2 (after the NaN fix): baseline for 4 architectures, then CNN M1-M3
+  c) PAMAP2 (after the NaN fix): CNN baseline and M1-M3
 
 Completed run_ids in RESULTS/runs.jsonl are skipped, so the script can be
 stopped and restarted at any time. Failed runs are logged to
@@ -32,8 +32,10 @@ STAGES = {
           for a in ARCH_ORDER for d in ("mhealth", "ucihar")],
     "b": [{"datasets": [d], "architectures": ["cnn"], "mitigations": [m]}
           for m in ("m1", "m2", "m3") for d in ("mhealth", "ucihar")],
-    "c": ([{"datasets": ["pamap2"], "architectures": [a], "mitigations": ["baseline"]} for a in ARCH_ORDER]
-          + [{"datasets": ["pamap2"], "architectures": ["cnn"], "mitigations": [m]} for m in ("m1", "m2", "m3")]),
+    # PAMAP2 is CNN only (baseline + M1-M3): the supervisor asked for the PAMAP2
+    # failure to be found, fixed and rerun, not for a full four-architecture matrix.
+    "c": [{"datasets": ["pamap2"], "architectures": ["cnn"], "mitigations": [m]}
+          for m in ("baseline", "m1", "m2", "m3")],
 }
 
 
