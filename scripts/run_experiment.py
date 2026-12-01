@@ -111,19 +111,37 @@ def _build_mitigation(name: str, train_x, train_y, train_subs, val_x, val_subs, 
     augmentor = SensorAugmentor(p_each=0.5, jitter_sigma=0.05, scale_mean=1.0, scale_std=0.1, rotation_deg_max=30.0, random_state=seed)
 
     global_norm.fit(train_x)
+    fit_scope: Dict[str, Any] = {"global_normalizer": "train_windows_only"}
     if name in ("m1", "m3"):
+        # Subjects present in training are normalised with statistics from their
+        # TRAINING windows only. Subjects that never appear in training (P2
+        # validation/test subjects) are normalised with statistics computed from
+        # their own UNLABELLED evaluation windows. That second step is
+        # transductive (it uses the unlabelled test stream) but reads no labels;
+        # it is part of the M1 protocol definition, not label leakage.
+        # (Before this fix, val/test fitting overwrote the train statistics, so
+        # under P1 every subject was normalised with its test-window statistics.)
         subject_norm.fit_subjects_batch(train_x, train_subs)
-        if len(val_subs):
-            subject_norm.fit_subjects_batch(val_x, val_subs)
-        if len(test_subs):
-            subject_norm.fit_subjects_batch(test_x, test_subs)
+        transductive: List[int] = []
+        for x_part, s_part in ((val_x, val_subs), (test_x, test_subs)):
+            if len(s_part):
+                s_part = np.asarray(s_part)
+                unseen = ~np.isin(s_part, np.array(list(subject_norm.stats.keys()), dtype=np.int64))
+                if unseen.any():
+                    transductive.extend(int(v) for v in np.unique(s_part[unseen]))
+                    subject_norm.fit_subjects_batch(x_part[unseen], s_part[unseen])
+        fit_scope["subject_normalizer"] = {
+            "train_subjects": "own_train_windows",
+            "eval_only_subjects_fitted_on_own_unlabelled_windows": sorted(transductive),
+            "uses_labels": False,
+        }
 
     pipeline = MitigationPipeline(name=name, global_normalizer=global_norm, subject_normalizer=subject_norm, augmentor=augmentor)
     augmentor.set_seed(seed)
     proc_train_x = pipeline.process_train(train_x, train_subs)
     proc_val_x = pipeline.process_eval(val_x, val_subs) if len(val_x) else val_x
     proc_test_x = pipeline.process_eval(test_x, test_subs) if len(test_x) else test_x
-    return proc_train_x, proc_val_x, proc_test_x
+    return proc_train_x, proc_val_x, proc_test_x, fit_scope
 
 
 def run_single(cfg: RunConfig, args) -> Dict[str, Any]:
@@ -154,7 +172,7 @@ def run_single(cfg: RunConfig, args) -> Dict[str, Any]:
     n_channels = cfg.model.n_channels or store.n_channels
     n_classes = cfg.model.n_classes or int(len(np.unique(store.metadata["activity_code"].values)))
 
-    proc_train_x, proc_val_x, proc_test_x = _build_mitigation(
+    proc_train_x, proc_val_x, proc_test_x, fit_scope = _build_mitigation(
         cfg.mitigation.name, train_x, train_y, train_subs, val_x, val_subs, test_x, test_subs, seed=cfg.seeds.torch
     )
 
@@ -246,6 +264,11 @@ def run_single(cfg: RunConfig, args) -> Dict[str, Any]:
             "accuracy": float(result.get("test_accuracy", 0.0)),
             "confusion_matrix": result.get("test_confusion_matrix", []),
         },
+        "n_predicted_classes": int(result.get("n_predicted_classes", 0)),
+        "degenerate": bool(result.get("degenerate", True)),
+        "degeneracy": result.get("degeneracy", {}),
+        "mitigation_fit_scope": fit_scope,
+        "train_seeds": {"python": cfg.seeds.python, "numpy": cfg.seeds.numpy, "torch": cfg.seeds.torch},
         "per_subject_macro_f1": per_subject,
         "best_epoch": int(result.get("best_epoch", 0)),
         "total_epochs": int(result.get("total_epochs", 0)),
@@ -260,7 +283,7 @@ def run_single(cfg: RunConfig, args) -> Dict[str, Any]:
         db_path = ROOT / db_path
     db = ResultDB(db_path)
     db.append(run_record)
-    print(json.dumps({"status": "ok", "run_id": cfg.run_id, "macro_f1": run_record["metrics"]["macro_f1"], "results": str(db_path)}))
+    print(json.dumps({"status": "ok", "run_id": cfg.run_id, "macro_f1": run_record["metrics"]["macro_f1"], "n_predicted_classes": run_record["n_predicted_classes"], "degenerate": run_record["degenerate"], "epochs": run_record["total_epochs"], "seconds": run_record["budget"].get("wall_clock_seconds"), "results": str(db_path)}), flush=True)
     return run_record
 
 
@@ -290,6 +313,12 @@ def _dataset_dims(dataset: str) -> Tuple[int, int]:
         return int(d.get("n_channels", 9)), int(d.get("n_classes", 6))
     defaults = {"synthetic": (9, 6), "ucihar": (9, 6), "pamap2": (18, 12), "mhealth": (15, 12)}
     return defaults.get(dataset, (9, 6))
+
+
+def replicate_seeds(seed: int) -> Dict[str, int]:
+    """Maps a replicate seed to library seeds; seed 1 -> python 1, numpy 11, torch 111."""
+    seed = int(seed)
+    return {"python": seed, "numpy": 10 * seed + 1, "torch": 100 * seed + 11}
 
 
 def _iter_matrix_runs(args) -> Iterable[RunConfig]:
@@ -331,7 +360,9 @@ def _iter_matrix_runs(args) -> Iterable[RunConfig]:
                             "model": {"name": arch, "config_path": f"configs/models/{arch}.yaml", "n_channels": n_channels, "n_classes": n_classes},
                             "train": {"optimizer": "adam", "lr": 1e-3, "batch_size": 64, "epochs_max": 150, "patience": 10, "loss": "weighted_ce", "weights_from": "train_only", "amp": False},
                             "mitigation": {"name": mit},
-                            "seeds": {"python": 1, "numpy": 11, "torch": 111},
+                            # Training seeds follow the replicate seed so that seeds 1-3 are
+                            # genuine replicates (seed 1 keeps the original 1/11/111).
+                            "seeds": replicate_seeds(seed),
                             "verify": {"report": getattr(args, "report", None) or "RESULTS/verify_report.json", "must_be_green": not bool(getattr(args, "allow_unverified", False))},
                             "window": {"length": 128, "overlap": 0.5, "stride": 64},
                         })
@@ -370,7 +401,12 @@ def run_matrix(args) -> int:
                 done += 1
             except Exception as e:
                 failed += 1
-                print(json.dumps({"status": "error", "run_id": cfg.run_id, "error": str(e)}), file=sys.stderr)
+                err = {"status": "error", "run_id": cfg.run_id, "error_type": type(e).__name__, "error": str(e),
+                       "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+                print(json.dumps(err), file=sys.stderr, flush=True)
+                with open(state_path.parent / "failed_runs.jsonl", "a", encoding="utf-8") as ff:
+                    ff.write(json.dumps(err) + "
+")
                 if not getattr(args, "keep_going", False):
                     break
         if max_runs and (done + failed) >= max_runs:
