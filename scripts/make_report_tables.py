@@ -29,7 +29,10 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+from hargap.config import load_yaml  # noqa: E402
 from hargap.eval.database import ResultDB  # noqa: E402
+from hargap.report.figures import plot_confusion_heatmap, plot_rq1_gap, plot_rq3_gains  # noqa: E402
+from hargap.stats.tests import bootstrap_ci_mean_difference  # noqa: E402
 from hargap.report.tables import (  # noqa: E402
     EXPECTED_SEEDS,
     eligible_runs,
@@ -81,11 +84,69 @@ def cell_summary(df: pd.DataFrame, expected_subjects: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def make_figures(df: pd.DataFrame, expected: dict, recs: dict, fig_dir: Path, out_dir: Path) -> list:
+    """Figures for complete cells only; each has a CSV with the plotted numbers."""
+    made = []
+    if df.empty:
+        return made
+    # RQ1: P1 vs P2 per subject, baseline
+    cells, rows = {}, []
+    for (d, a), _ in df[df["mitigation"] == "baseline"].groupby(["dataset", "architecture"]):
+        p1 = subject_scores(df, d, a, "p1", "baseline", expected_subjects=expected)
+        p2 = subject_scores(df, d, a, "p2", "baseline", expected_subjects=expected)
+        if p1["status"] == "ok" and p2["status"] == "ok":
+            common = sorted(set(p1["scores"].index) & set(p2["scores"].index))
+            cells[(d, a)] = (p1["scores"].loc[common], p2["scores"].loc[common])
+            rows += [{"dataset": d, "architecture": a, "subject": s, "p1_macro_f1": p1["scores"][s],
+                      "p2_macro_f1": p2["scores"][s]} for s in common]
+    if cells:
+        plot_rq1_gap(cells, fig_dir / "rq1_p1_vs_p2")
+        pd.DataFrame(rows).to_csv(out_dir / "fig_rq1_p1_vs_p2_per_subject.csv", index=False)
+        made.append("rq1_p1_vs_p2")
+    # RQ3: per-subject gain of M1-M3 over baseline under P2 (CNN)
+    gains, cis, rows = {}, {}, []
+    for d in sorted(df["dataset"].unique()):
+        base = subject_scores(df, d, "cnn", "p2", "baseline", expected_subjects=expected)
+        if base["status"] != "ok":
+            continue
+        for m in ("m1", "m2", "m3"):
+            mit = subject_scores(df, d, "cnn", "p2", m, expected_subjects=expected)
+            if mit["status"] != "ok":
+                continue
+            common = sorted(set(base["scores"].index) & set(mit["scores"].index))
+            g = 100.0 * (mit["scores"].loc[common] - base["scores"].loc[common])
+            _, lo, hi = bootstrap_ci_mean_difference(mit["scores"].loc[common].values, base["scores"].loc[common].values)
+            gains[(d, m)], cis[(d, m)] = g, (100.0 * lo, 100.0 * hi)
+            rows += [{"dataset": d, "mitigation": m, "subject": s, "gain_pp": g[s]} for s in common]
+    if gains:
+        plot_rq3_gains(gains, cis, fig_dir / "rq3_mitigation_gains_cnn")
+        pd.DataFrame(rows).to_csv(out_dir / "fig_rq3_gains_per_subject.csv", index=False)
+        made.append("rq3_mitigation_gains_cnn")
+    # Pooled P2 confusion matrix, CNN baseline, all folds and seeds (complete cells only)
+    for d in sorted(df["dataset"].unique()):
+        if subject_scores(df, d, "cnn", "p2", "baseline", expected_subjects=expected)["status"] != "ok":
+            continue
+        ids = df[(df["dataset"] == d) & (df["architecture"] == "cnn") & (df["protocol"] == "p2")
+                 & (df["mitigation"] == "baseline")]["run_id"]
+        cm = sum(np.array(recs[i]["metrics"]["confusion_matrix"]) for i in ids)
+        dcfg = load_yaml(ROOT / "configs" / "datasets" / f"{d}.yaml") or {}
+        classes = dcfg.get("classes", {})
+        names = [str(v) for v in classes.values()] if isinstance(classes, dict) else [str(c) for c in classes]
+        if len(names) != cm.shape[0]:
+            names = [str(i) for i in range(cm.shape[0])]
+        plot_confusion_heatmap(cm, names, fig_dir / f"confusion_p2_cnn_{d}",
+                               title=f"{d.upper()} 1D-CNN, P2 LOSO (all folds, 3 seeds pooled)")
+        pd.DataFrame(cm, index=names, columns=names).to_csv(out_dir / f"fig_confusion_p2_cnn_{d}.csv")
+        made.append(f"confusion_p2_cnn_{d}")
+    return made
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="RESULTS/runs.jsonl")
     ap.add_argument("--manifests-dir", default="MANIFESTS")
     ap.add_argument("--out-dir", default="RESULTS/tables")
+    ap.add_argument("--fig-dir", default="RESULTS/figures")
     args = ap.parse_args()
 
     res_path = ROOT / args.results if not Path(args.results).is_absolute() else Path(args.results)
@@ -130,7 +191,10 @@ def main() -> int:
     verdict = rq3_verdict(rq3)
     (out_dir / "rq3_verdict.json").write_text(json.dumps(verdict, indent=2, default=str), encoding="utf-8")
 
+    figures = make_figures(df, expected, recs, ROOT / args.fig_dir if not Path(args.fig_dir).is_absolute() else Path(args.fig_dir), out_dir)
+
     summary = {
+        "figures": figures,
         "eligibility": {k: v for k, v in counts.items() if k != "expected_subjects"},
         "rq1_answered_pairs": int((rq1["status"] == "answered").sum()) if not rq1.empty else 0,
         "rq1_total_pairs": int(len(rq1)),
