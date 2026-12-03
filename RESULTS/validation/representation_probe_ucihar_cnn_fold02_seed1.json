@@ -1,0 +1,48 @@
+{
+  "dataset": "ucihar",
+  "runs": [
+    {
+      "check": "representation_identity_probe",
+      "probe": "logistic_regression_on_penultimate_features",
+      "n_subjects": 30,
+      "chance_accuracy": 0.03333333333333333,
+      "probe_accuracy": 0.35130890052356023,
+      "probe_macro_f1": 0.34067694367976475,
+      "n_predicted_subjects": 30,
+      "status": "VALID",
+      "split_sizes": {
+        "train": 5749,
+        "test": 1910
+      },
+      "run_id": "ucihar__cnn__p2__baseline__fold02__seed1",
+      "mitigation": "baseline",
+      "architecture": "cnn",
+      "fold_id": 2,
+      "test_subjects": [
+        2
+      ]
+    },
+    {
+      "check": "representation_identity_probe",
+      "probe": "logistic_regression_on_penultimate_features",
+      "n_subjects": 30,
+      "chance_accuracy": 0.03333333333333333,
+      "probe_accuracy": 0.2570680628272251,
+      "probe_macro_f1": 0.25318039105635076,
+      "n_predicted_subjects": 30,
+      "status": "VALID",
+      "split_sizes": {
+        "train": 5749,
+        "test": 1910
+      },
+      "run_id": "ucihar__cnn__p2__m1__fold02__seed1",
+      "mitigation": "m1",
+      "architecture": "cnn",
+      "fold_id": 2,
+      "test_subjects": [
+        2
+      ]
+    }
+  ],
+  "timestamp": "2026-12-02T22:15:13Z"
+}

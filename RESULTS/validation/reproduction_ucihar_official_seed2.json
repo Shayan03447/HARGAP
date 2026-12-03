@@ -1,0 +1,37 @@
+{
+  "check": "official_split_reproduction",
+  "seed": 2,
+  "train_seeds": {
+    "python": 2,
+    "numpy": 21,
+    "torch": 211
+  },
+  "accuracy": 0.9277231082456736,
+  "macro_f1": 0.9281894189558372,
+  "n_predicted_classes": 6,
+  "degenerate": false,
+  "expected_band": [
+    0.85,
+    0.98
+  ],
+  "in_band": true,
+  "status": "WITHIN_BAND",
+  "epochs_max": 30,
+  "patience": 10,
+  "total_epochs": 25,
+  "test_subjects": [
+    2,
+    4,
+    9,
+    10,
+    12,
+    13,
+    18,
+    20,
+    24
+  ],
+  "manifest_sha256": "2a3b599341da243d9a29e43d82e68c350a1e76aed61d695e229c58dc48e17422",
+  "cache_sha256": "7f4ae2dd5a32237d6354f8f6abdeace182a028d704322cf2d899412900820119",
+  "wall_clock_seconds": 80.2,
+  "timestamp": "2026-12-02T22:13:22Z"
+}

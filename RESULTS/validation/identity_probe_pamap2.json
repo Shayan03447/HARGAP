@@ -1,0 +1,50 @@
+{
+  "check": "identity_probe",
+  "design": "closed_set_within_subject_time_blocks",
+  "n_subjects": 4,
+  "chance_accuracy": 0.25,
+  "gap_windows": 2,
+  "split_sizes": {
+    "train": 4724,
+    "val": 1577,
+    "test": 1577
+  },
+  "variants": {
+    "raw": {
+      "probe_accuracy": 0.8795180722891566,
+      "probe_macro_f1": 0.8791553295684674,
+      "probe_balanced_accuracy": 0.8787098834763629,
+      "best_epoch": 8,
+      "total_epochs": 18,
+      "n_predicted_subjects": 4,
+      "status": "VALID"
+    },
+    "baseline": {
+      "probe_accuracy": 0.8909321496512366,
+      "probe_macro_f1": 0.8917568599076704,
+      "probe_balanced_accuracy": 0.8906698087138364,
+      "best_epoch": 16,
+      "total_epochs": 26,
+      "n_predicted_subjects": 4,
+      "status": "VALID"
+    },
+    "m1": {
+      "probe_accuracy": 0.9245402663284717,
+      "probe_macro_f1": 0.9246579658741509,
+      "probe_balanced_accuracy": 0.9240281688959815,
+      "best_epoch": 51,
+      "total_epochs": 61,
+      "n_predicted_subjects": 4,
+      "status": "VALID"
+    }
+  },
+  "budget": {
+    "epochs_max": 150,
+    "patience": 10
+  },
+  "thresholded": false,
+  "dataset": "pamap2",
+  "wall_clock_seconds": 181.2,
+  "cache_sha256": "eeffce7d4a9b9f360292a95b970e807b8fecfaf5d7098079c79f71d3fb45beaa",
+  "timestamp": "2026-12-02T22:26:08Z"
+}

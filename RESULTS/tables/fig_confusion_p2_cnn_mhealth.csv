@@ -1,0 +1,13 @@
+,standing_still,sitting_and_relaxing,lying_down,walking,climbing_stairs,waist_bends_forward,frontal_elevation_of_arms,knees_bending,cycling,jogging,running,jump_front_back
+standing_still,1269,0,0,0,94,0,0,47,0,0,0,0
+sitting_and_relaxing,38,936,0,0,281,0,108,0,47,0,0,0
+lying_down,0,0,1269,0,0,0,94,0,0,0,0,47
+walking,0,0,0,1364,46,0,0,0,0,0,0,0
+climbing_stairs,0,21,0,32,1333,0,12,2,6,3,1,0
+waist_bends_forward,0,0,0,0,0,1287,0,0,0,0,0,0
+frontal_elevation_of_arms,0,13,0,0,0,0,1325,0,0,0,0,0
+knees_bending,0,0,0,0,76,0,0,1256,0,0,0,0
+cycling,0,2,0,0,0,0,0,81,1327,0,0,0
+jogging,0,0,0,0,0,0,0,0,0,986,424,0
+running,0,0,0,0,0,0,0,0,0,69,1339,2
+jump_front_back,0,0,0,0,0,0,0,0,0,2,13,435

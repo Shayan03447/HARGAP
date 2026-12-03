@@ -1,0 +1,50 @@
+{
+  "check": "identity_probe",
+  "design": "closed_set_within_subject_time_blocks",
+  "n_subjects": 10,
+  "chance_accuracy": 0.1,
+  "gap_windows": 2,
+  "split_sizes": {
+    "train": 2868,
+    "val": 982,
+    "test": 899
+  },
+  "variants": {
+    "raw": {
+      "probe_accuracy": 0.9588431590656284,
+      "probe_macro_f1": 0.9601004007231936,
+      "probe_balanced_accuracy": 0.9596466270719208,
+      "best_epoch": 47,
+      "total_epochs": 57,
+      "n_predicted_subjects": 10,
+      "status": "VALID"
+    },
+    "baseline": {
+      "probe_accuracy": 0.9610678531701891,
+      "probe_macro_f1": 0.961959707802575,
+      "probe_balanced_accuracy": 0.9617877891618472,
+      "best_epoch": 58,
+      "total_epochs": 68,
+      "n_predicted_subjects": 10,
+      "status": "VALID"
+    },
+    "m1": {
+      "probe_accuracy": 0.9410456062291435,
+      "probe_macro_f1": 0.9419765413279595,
+      "probe_balanced_accuracy": 0.942497859250181,
+      "best_epoch": 45,
+      "total_epochs": 55,
+      "n_predicted_subjects": 10,
+      "status": "VALID"
+    }
+  },
+  "budget": {
+    "epochs_max": 150,
+    "patience": 10
+  },
+  "thresholded": false,
+  "dataset": "mhealth",
+  "wall_clock_seconds": 208.2,
+  "cache_sha256": "85ab813ff03aae39ac155a970b94448189cce7afbfed7d6db9ef90aa56e62f56",
+  "timestamp": "2026-12-02T19:24:30Z"
+}

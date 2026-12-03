@@ -1,0 +1,4 @@
+[2026-12-02 03:32:38] Campaign start: stages=['a', 'b', 'c'] torch=2.15.0+cpu cuda=False device=cpu (forced)
+[2026-12-02 03:32:38] START block {'datasets': ['mhealth'], 'architectures': ['cnn'], 'mitigations': ['baseline']}
+[2026-12-02 03:36:37] Campaign start: stages=['a', 'b', 'c', 'd'] torch=2.15.0+cpu cuda=False device=cpu (forced)
+[2026-12-02 03:36:37] START block {'datasets': ['mhealth'], 'architectures': ['cnn'], 'mitigations': ['baseline']}

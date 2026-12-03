@@ -88,12 +88,16 @@ def cmd_permutation(args) -> int:
     t0 = time.time()
     res = permutation_check(p_tr, tr_y, tr_s, p_va, va_y, p_te, te_y, n_classes=n_classes,
                             seed=args.seed, epochs_max=epochs_max, patience=patience,
-                            model_factory=factory, device=_device(args))
+                            model_factory=factory, device=_device(args),
+                            val_subs=va_s, permute_val=args.permute_val)
     res.update({"dataset": args.dataset, "protocol": "p2", "fold_id": args.fold, "test_subjects": m.test_subjects,
                 "architecture": args.arch, "normalisation": "baseline (global z-score, train only)",
+                "seed": args.seed,
                 "wall_clock_seconds": round(time.time() - t0, 1), "manifest_sha256": m.compute_sha256(),
                 "cache_sha256": store.sha256})
-    _write(f"permutation_{args.dataset}_fold{args.fold:02d}_{args.arch}.json", res)
+    # The default seed keeps the original file name; other seeds get their own file.
+    suffix = ("" if args.seed == 42 else f"_seed{args.seed}") + ("_permval" if args.permute_val else "")
+    _write(f"permutation_{args.dataset}_fold{args.fold:02d}_{args.arch}{suffix}.json", res)
     return 0
 
 
@@ -167,6 +171,8 @@ def main() -> int:
         if name == "permutation":
             p.add_argument("--fold", type=int, default=1)
             p.add_argument("--arch", default="cnn")
+            p.add_argument("--permute-val", action="store_true",
+                           help="also shuffle validation labels within subjects in the permuted run")
         if name == "probe":
             p.add_argument("--variants", nargs="*", default=["raw", "baseline", "m1"])
         if name == "repprobe":

@@ -1,0 +1,49 @@
+{
+  "results_path": "D:\\HARGAP\\HARGAP\\RESULTS\\runs.jsonl",
+  "eligibility": {
+    "total_records": 987,
+    "excluded_smoke": 0,
+    "excluded_no_degeneracy_flag": 0,
+    "eligible": 987,
+    "eligible_degenerate": 0
+  },
+  "compute_hours_eligible_runs": 35.08008888888889,
+  "by_dataset": {
+    "mhealth": {
+      "runs": 231,
+      "degenerate": 0,
+      "hours": 3.9557305555555557,
+      "mean_epochs": 24.683982683982684,
+      "by_arch_mean_minutes": {
+        "attn": 1.3074292929292928,
+        "cnn": 0.6083383838383838,
+        "cnnlstm": 1.609833333333333,
+        "lstm": 1.841621212121212
+      }
+    },
+    "pamap2": {
+      "runs": 105,
+      "degenerate": 0,
+      "hours": 3.030652777777777,
+      "mean_epochs": 28.580952380952382,
+      "by_arch_mean_minutes": {
+        "attn": 1.4412444444444446,
+        "cnn": 0.9768388888888888,
+        "cnnlstm": 3.459944444444445,
+        "lstm": 3.314066666666667
+      }
+    },
+    "ucihar": {
+      "runs": 651,
+      "degenerate": 0,
+      "hours": 28.093705555555555,
+      "mean_epochs": 28.814132104454686,
+      "by_arch_mean_minutes": {
+        "attn": 3.7092616487455197,
+        "cnn": 1.7052840501792117,
+        "cnnlstm": 3.0428261648745516,
+        "lstm": 4.551747311827956
+      }
+    }
+  }
+}

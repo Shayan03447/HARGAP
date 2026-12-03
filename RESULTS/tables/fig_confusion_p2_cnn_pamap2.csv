@@ -1,0 +1,13 @@
+,lying,sitting,standing,walking,running,cycling,Nordic_walking,ascending_stairs,descending_stairs,vacuum_cleaning,ironing,rope_jumping
+lying,2072,7,43,0,4,0,0,8,44,63,46,5
+sitting,182,667,361,0,1,22,6,0,6,279,663,33
+standing,0,303,1081,5,0,2,0,9,21,62,709,4
+walking,1,7,33,685,37,0,401,799,674,94,26,0
+running,0,8,13,6,903,0,0,7,342,7,57,322
+cycling,0,39,8,0,0,1351,2,2,11,423,465,0
+Nordic_walking,0,30,5,73,18,11,573,389,981,279,74,15
+ascending_stairs,0,24,38,7,72,11,3,736,255,148,45,14
+descending_stairs,1,15,26,10,43,122,3,137,589,135,89,18
+vacuum_cleaning,0,36,38,2,12,121,0,25,67,1637,207,0
+ironing,0,294,71,0,0,147,0,3,17,575,1643,10
+rope_jumping,1,12,20,2,23,2,0,3,49,28,34,807

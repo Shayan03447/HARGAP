@@ -1,7 +1,20 @@
 {
+  "timestamp": "2026-12-03T12:36:00Z",
+  "pytest_exit_code": 0,
   "status": "GREEN",
+  "must_be_green": true,
   "is_green": true,
-  "returncode": 0,
-  "stdout": "..............                                                           [100%]\n14 passed in 2.97s\n",
-  "stderr": ""
+  "duration_seconds": 26.48,
+  "tests_executed": [
+    "tests/test_disjointness.py",
+    "tests/test_window_boundaries.py",
+    "tests/test_fitting_scope.py",
+    "tests/test_augmentation_scope.py",
+    "tests/test_manifests.py",
+    "tests/test_stats_implementations.py",
+    "tests/test_leakage.py",
+    "tests/test_nan_handling.py",
+    "tests/test_permutation.py",
+    "tests/test_probe.py"
+  ]
 }

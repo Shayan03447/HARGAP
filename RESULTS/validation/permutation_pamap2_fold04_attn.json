@@ -1,0 +1,68 @@
+{
+  "check": "permutation_test",
+  "permute_val": false,
+  "status": "INVALID_MODEL_DID_NOT_LEARN",
+  "passed": false,
+  "chance_level": 0.08333333333333333,
+  "positive_control": {
+    "test_macro_f1": 0.10405476305340661,
+    "test_balanced_accuracy": 0.18980843074691198,
+    "threshold": 0.18333333333333335,
+    "learned": false,
+    "best_epoch": 7,
+    "total_epochs": 17,
+    "degeneracy": {
+      "n_predicted_classes": 9,
+      "n_true_classes": 12,
+      "n_classes_total": 12,
+      "top_predicted_class": 1,
+      "top_predicted_share": 0.6312931885488647,
+      "chance_balanced_accuracy": 0.08333333333333333,
+      "balanced_accuracy": 0.18980843074691198,
+      "degenerate": false,
+      "degenerate_reasons": []
+    }
+  },
+  "permuted": {
+    "test_macro_f1": 0.06270795969572461,
+    "test_balanced_accuracy": 0.06345401485862845,
+    "threshold": 0.10333333333333333,
+    "at_or_below_chance": true,
+    "best_epoch": 24,
+    "total_epochs": 34,
+    "degeneracy": {
+      "n_predicted_classes": 12,
+      "n_true_classes": 12,
+      "n_classes_total": 12,
+      "top_predicted_class": 4,
+      "top_predicted_share": 0.19595261599210267,
+      "chance_balanced_accuracy": 0.08333333333333333,
+      "balanced_accuracy": 0.06345401485862845,
+      "degenerate": true,
+      "degenerate_reasons": [
+        "balanced_accuracy_not_above_chance"
+      ]
+    }
+  },
+  "test_macro_f1": 0.06270795969572461,
+  "threshold": 0.10333333333333333,
+  "margin": 0.02,
+  "positive_control_margin": 0.1,
+  "budget": {
+    "epochs_max": 150,
+    "patience": 10
+  },
+  "dataset": "pamap2",
+  "protocol": "p2",
+  "fold_id": 4,
+  "test_subjects": [
+    108
+  ],
+  "architecture": "attn",
+  "normalisation": "baseline (global z-score, train only)",
+  "seed": 42,
+  "wall_clock_seconds": 432.3,
+  "manifest_sha256": "a6c92c3dcfd1ffb6394b8d831d8622faf3837bca4e24885d773467c8f6b869a1",
+  "cache_sha256": "eeffce7d4a9b9f360292a95b970e807b8fecfaf5d7098079c79f71d3fb45beaa",
+  "timestamp": "2026-12-03T00:26:44Z"
+}

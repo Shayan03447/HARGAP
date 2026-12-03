@@ -1,0 +1,50 @@
+{
+  "check": "identity_probe",
+  "design": "closed_set_within_subject_time_blocks",
+  "n_subjects": 30,
+  "chance_accuracy": 0.03333333333333333,
+  "gap_windows": 2,
+  "split_sizes": {
+    "train": 5749,
+    "val": 1920,
+    "test": 1910
+  },
+  "variants": {
+    "raw": {
+      "probe_accuracy": 0.39214659685863873,
+      "probe_macro_f1": 0.3734891210435004,
+      "probe_balanced_accuracy": 0.390134997226973,
+      "best_epoch": 62,
+      "total_epochs": 72,
+      "n_predicted_subjects": 30,
+      "status": "VALID"
+    },
+    "baseline": {
+      "probe_accuracy": 0.42198952879581153,
+      "probe_macro_f1": 0.4154085818222199,
+      "probe_balanced_accuracy": 0.41867367807638006,
+      "best_epoch": 60,
+      "total_epochs": 70,
+      "n_predicted_subjects": 30,
+      "status": "VALID"
+    },
+    "m1": {
+      "probe_accuracy": 0.6005235602094241,
+      "probe_macro_f1": 0.5936731359230366,
+      "probe_balanced_accuracy": 0.593288909037672,
+      "best_epoch": 104,
+      "total_epochs": 114,
+      "n_predicted_subjects": 30,
+      "status": "VALID"
+    }
+  },
+  "budget": {
+    "epochs_max": 150,
+    "patience": 10
+  },
+  "thresholded": false,
+  "dataset": "ucihar",
+  "wall_clock_seconds": 702.8,
+  "cache_sha256": "7f4ae2dd5a32237d6354f8f6abdeace182a028d704322cf2d899412900820119",
+  "timestamp": "2026-12-02T19:44:46Z"
+}

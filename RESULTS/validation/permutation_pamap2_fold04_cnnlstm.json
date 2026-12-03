@@ -1,0 +1,68 @@
+{
+  "check": "permutation_test",
+  "permute_val": false,
+  "status": "PASS",
+  "passed": true,
+  "chance_level": 0.08333333333333333,
+  "positive_control": {
+    "test_macro_f1": 0.2512270901515204,
+    "test_balanced_accuracy": 0.35014775584554725,
+    "threshold": 0.18333333333333335,
+    "learned": true,
+    "best_epoch": 2,
+    "total_epochs": 12,
+    "degeneracy": {
+      "n_predicted_classes": 12,
+      "n_true_classes": 12,
+      "n_classes_total": 12,
+      "top_predicted_class": 7,
+      "top_predicted_share": 0.17522211253701875,
+      "chance_balanced_accuracy": 0.08333333333333333,
+      "balanced_accuracy": 0.35014775584554725,
+      "degenerate": false,
+      "degenerate_reasons": []
+    }
+  },
+  "permuted": {
+    "test_macro_f1": 0.05599002779519705,
+    "test_balanced_accuracy": 0.05626544155995191,
+    "threshold": 0.10333333333333333,
+    "at_or_below_chance": true,
+    "best_epoch": 22,
+    "total_epochs": 32,
+    "degeneracy": {
+      "n_predicted_classes": 12,
+      "n_true_classes": 12,
+      "n_classes_total": 12,
+      "top_predicted_class": 4,
+      "top_predicted_share": 0.2734452122408687,
+      "chance_balanced_accuracy": 0.08333333333333333,
+      "balanced_accuracy": 0.05626544155995191,
+      "degenerate": true,
+      "degenerate_reasons": [
+        "balanced_accuracy_not_above_chance"
+      ]
+    }
+  },
+  "test_macro_f1": 0.05599002779519705,
+  "threshold": 0.10333333333333333,
+  "margin": 0.02,
+  "positive_control_margin": 0.1,
+  "budget": {
+    "epochs_max": 150,
+    "patience": 10
+  },
+  "dataset": "pamap2",
+  "protocol": "p2",
+  "fold_id": 4,
+  "test_subjects": [
+    108
+  ],
+  "architecture": "cnnlstm",
+  "normalisation": "baseline (global z-score, train only)",
+  "seed": 42,
+  "wall_clock_seconds": 332.3,
+  "manifest_sha256": "a6c92c3dcfd1ffb6394b8d831d8622faf3837bca4e24885d773467c8f6b869a1",
+  "cache_sha256": "eeffce7d4a9b9f360292a95b970e807b8fecfaf5d7098079c79f71d3fb45beaa",
+  "timestamp": "2026-12-03T00:02:36Z"
+}

@@ -1,0 +1,71 @@
+{
+  "m1": {
+    "answered_pairs": [
+      [
+        "mhealth",
+        "cnn"
+      ],
+      [
+        "pamap2",
+        "cnn"
+      ],
+      [
+        "ucihar",
+        "cnn"
+      ]
+    ],
+    "not_answered_pairs": [],
+    "rq3_supported": false,
+    "effective_dataset_count": 0,
+    "effective_architecture_count": 0,
+    "effective_pairs": [],
+    "status": "answered_for_covered_architectures_only",
+    "note": "The pre-specified affirmative condition needs >= 2 architectures; with one architecture covered it cannot be met by design."
+  },
+  "m2": {
+    "answered_pairs": [
+      [
+        "mhealth",
+        "cnn"
+      ],
+      [
+        "pamap2",
+        "cnn"
+      ],
+      [
+        "ucihar",
+        "cnn"
+      ]
+    ],
+    "not_answered_pairs": [],
+    "rq3_supported": false,
+    "effective_dataset_count": 0,
+    "effective_architecture_count": 0,
+    "effective_pairs": [],
+    "status": "answered_for_covered_architectures_only",
+    "note": "The pre-specified affirmative condition needs >= 2 architectures; with one architecture covered it cannot be met by design."
+  },
+  "m3": {
+    "answered_pairs": [
+      [
+        "mhealth",
+        "cnn"
+      ],
+      [
+        "pamap2",
+        "cnn"
+      ],
+      [
+        "ucihar",
+        "cnn"
+      ]
+    ],
+    "not_answered_pairs": [],
+    "rq3_supported": false,
+    "effective_dataset_count": 0,
+    "effective_architecture_count": 0,
+    "effective_pairs": [],
+    "status": "answered_for_covered_architectures_only",
+    "note": "The pre-specified affirmative condition needs >= 2 architectures; with one architecture covered it cannot be met by design."
+  }
+}

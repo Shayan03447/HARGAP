@@ -1,0 +1,48 @@
+{
+  "dataset": "mhealth",
+  "runs": [
+    {
+      "check": "representation_identity_probe",
+      "probe": "logistic_regression_on_penultimate_features",
+      "n_subjects": 10,
+      "chance_accuracy": 0.1,
+      "probe_accuracy": 0.8387096774193549,
+      "probe_macro_f1": 0.8399097677908719,
+      "n_predicted_subjects": 10,
+      "status": "VALID",
+      "split_sizes": {
+        "train": 2868,
+        "test": 899
+      },
+      "run_id": "mhealth__cnn__p2__baseline__fold01__seed1",
+      "mitigation": "baseline",
+      "architecture": "cnn",
+      "fold_id": 1,
+      "test_subjects": [
+        1
+      ]
+    },
+    {
+      "check": "representation_identity_probe",
+      "probe": "logistic_regression_on_penultimate_features",
+      "n_subjects": 10,
+      "chance_accuracy": 0.1,
+      "probe_accuracy": 0.7908787541713015,
+      "probe_macro_f1": 0.7904719101539608,
+      "n_predicted_subjects": 10,
+      "status": "VALID",
+      "split_sizes": {
+        "train": 2868,
+        "test": 899
+      },
+      "run_id": "mhealth__cnn__p2__m1__fold01__seed1",
+      "mitigation": "m1",
+      "architecture": "cnn",
+      "fold_id": 1,
+      "test_subjects": [
+        1
+      ]
+    }
+  ],
+  "timestamp": "2026-12-02T20:18:18Z"
+}

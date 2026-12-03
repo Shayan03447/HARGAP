@@ -60,6 +60,8 @@ def permutation_check(
     patience: int = 10,
     model_factory: Optional[Callable[[], nn.Module]] = None,
     device: Optional[torch.device] = None,
+    val_subs: Optional[np.ndarray] = None,
+    permute_val: bool = False,
 ) -> Dict[str, Any]:
     """
     Label permutation test with a positive control.
@@ -71,6 +73,12 @@ def permutation_check(
     2. Permuted run: identical model, data and budget, with training labels
        shuffled WITHIN each subject (activity signal severed, subject structure
        kept). Test macro-F1 must be <= 1/K + chance_margin, else FAIL_LEAKAGE.
+
+    By default early stopping in the permuted run still uses the true validation
+    labels, as in the real pipeline. Selecting the best epoch on true labels can
+    lift a model that learned nothing above chance, so `permute_val=True` also
+    shuffles the validation labels within each validation subject (`val_subs`
+    required). The two variants are reported separately, never merged.
     """
     if model_factory is None:
         def model_factory():
@@ -88,11 +96,17 @@ def permutation_check(
     pos_threshold = chance + positive_control_margin
     pos_learned = (pos["test_macro_f1"] >= pos_threshold) and not pos["degenerate"]
 
-    # Only the training labels are permuted; early stopping still uses the true
-    # validation labels, exactly as in the real pipeline.
+    # Default: only the training labels are permuted; early stopping still uses the
+    # true validation labels, exactly as in the real pipeline. With permute_val the
+    # validation labels are shuffled within subjects as well.
     shuffled_train_y = permute_within_subjects(train_y, train_subs, seed)
+    perm_common = dict(common)
+    if permute_val:
+        if val_subs is None:
+            raise ValueError("permute_val=True requires val_subs")
+        perm_common["val_y"] = permute_within_subjects(val_y, val_subs, seed + 7)
     set_seed(seed, seed + 1, seed + 2)
-    perm = train_fold(model=model_factory(), train_x=train_x, train_y=shuffled_train_y, **common)
+    perm = train_fold(model=model_factory(), train_x=train_x, train_y=shuffled_train_y, **perm_common)
     perm_threshold = chance + chance_margin
     perm_at_chance = perm["test_macro_f1"] <= perm_threshold
 
@@ -105,6 +119,7 @@ def permutation_check(
 
     return {
         "check": "permutation_test",
+        "permute_val": bool(permute_val),
         "status": status,
         "passed": status == PERMUTATION_PASS,
         "chance_level": chance,
