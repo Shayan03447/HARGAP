@@ -1,0 +1,68 @@
+{
+  "check": "permutation_test",
+  "permute_val": false,
+  "status": "PASS",
+  "passed": true,
+  "chance_level": 0.08333333333333333,
+  "positive_control": {
+    "test_macro_f1": 0.3516442584982396,
+    "test_balanced_accuracy": 0.41617410358891277,
+    "threshold": 0.18333333333333335,
+    "learned": true,
+    "best_epoch": 3,
+    "total_epochs": 13,
+    "degeneracy": {
+      "n_predicted_classes": 12,
+      "n_true_classes": 12,
+      "n_classes_total": 12,
+      "top_predicted_class": 10,
+      "top_predicted_share": 0.30436917034855177,
+      "chance_balanced_accuracy": 0.08333333333333333,
+      "balanced_accuracy": 0.41617410358891277,
+      "degenerate": false,
+      "degenerate_reasons": []
+    }
+  },
+  "permuted": {
+    "test_macro_f1": 0.05092840430590484,
+    "test_balanced_accuracy": 0.059819137018344105,
+    "threshold": 0.10333333333333333,
+    "at_or_below_chance": true,
+    "best_epoch": 10,
+    "total_epochs": 20,
+    "degeneracy": {
+      "n_predicted_classes": 12,
+      "n_true_classes": 12,
+      "n_classes_total": 12,
+      "top_predicted_class": 7,
+      "top_predicted_share": 0.21747668139420717,
+      "chance_balanced_accuracy": 0.08333333333333333,
+      "balanced_accuracy": 0.059819137018344105,
+      "degenerate": true,
+      "degenerate_reasons": [
+        "balanced_accuracy_not_above_chance"
+      ]
+    }
+  },
+  "test_macro_f1": 0.05092840430590484,
+  "threshold": 0.10333333333333333,
+  "margin": 0.02,
+  "positive_control_margin": 0.1,
+  "budget": {
+    "epochs_max": 150,
+    "patience": 10
+  },
+  "dataset": "pamap2",
+  "protocol": "p2",
+  "fold_id": 2,
+  "test_subjects": [
+    102
+  ],
+  "architecture": "cnnlstm",
+  "normalisation": "baseline (global z-score, train only)",
+  "seed": 2,
+  "wall_clock_seconds": 140.7,
+  "manifest_sha256": "f4d969d4a2ff4c02893709a2b496532ff89cafeb87d86ae3fd260a75eed89c5b",
+  "cache_sha256": "eeffce7d4a9b9f360292a95b970e807b8fecfaf5d7098079c79f71d3fb45beaa",
+  "timestamp": "2026-12-03T21:57:31Z"
+}
