@@ -64,3 +64,13 @@ def test_paired_wilcoxon_smoke():
     assert 0.0 <= res["p_value"] <= 1.0
     assert -1.0 <= res["rank_biserial"] <= 1.0
     assert len(res["ci_95"]) == 2
+
+
+def test_wilcoxon_small_sample_is_not_sentinel():
+    """With 4 subjects all in the same direction the exact one-sided p is 1/16, not a placeholder 1.0."""
+    import numpy as np
+    from hargap.stats.tests import paired_wilcoxon_test
+
+    res = paired_wilcoxon_test(np.array([0.9, 0.8, 0.95, 0.85]), np.array([0.5, 0.4, 0.6, 0.45]), alternative="greater")
+    assert abs(res["p_value"] - 0.0625) < 1e-12
+    assert res["statistic"] == 10.0

@@ -71,10 +71,12 @@ def paired_wilcoxon_test(
     non_zero = diffs[diffs != 0]
     n = len(diffs)
 
-    if len(non_zero) < 5:
-        # Too few non-zero differences for asymptotic/exact Wilcoxon
+    if len(non_zero) == 0:
+        # All differences are zero: the test is undefined, report no evidence.
         w_stat, p_val = 0.0, 1.0
     else:
+        # scipy uses the exact distribution for small samples (no more than 50 non-zero
+        # differences). With n = 4 the smallest attainable one-sided p is 1/16 = 0.0625.
         res = stats.wilcoxon(scores_a, scores_b, alternative=alternative)
         w_stat, p_val = float(res.statistic), float(res.pvalue)
 
